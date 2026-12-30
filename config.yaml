@@ -1,0 +1,63 @@
+# ===== 个人条件档案（V2.2，执行单 P0-6）=====
+# confirmed_fields 中的字段才可作硬性判断；未列入的字段一律显示"资料不足/待确认"，不静默影响岗位结果。
+profile:
+  confirmed_fields:
+    - education
+    - graduation_year
+    - political_status
+    - fresh_graduate
+    - gender
+    - degree
+    - has_bachelor_degree
+    - work_years
+    - social_security
+
+  # --- 已确认（本人明确提供，需求书 3.1）---
+  education: 本科
+  graduation_year: 2022
+  political_status: 群众
+  fresh_graduate: false       # 2022年毕业不等于应届；按公告定义判断往届/择业期
+
+  # --- V2.4 P0-3 已确认（本人明确提供：女、学士、2年以上工作经验且缴过社保）---
+  gender: 女
+  degree: 学士
+  has_bachelor_degree: true    # 已取得学士学位证
+  social_security: true        # 已缴纳社保
+  work_years: 2               # 以 2 年为下限；要求 3 年以上时按不符处理
+
+  # --- 仍待确认：公告有相应限制时标记"资料不足"，不得擅自认定符合 ---
+  work_start_date: null        # 无真实工作起止日期；按报名截止日精算的功能保留
+  birth_date: null
+  age: null
+  hukou: null
+  birthplace: null
+  grassroots_years: null
+  certificates: []
+
+# ===== 推送（密钥只从环境变量读取，禁止写入本文件）=====
+# WECOM_WEBHOOK  企业微信机器人 Webhook（优先通道）
+# PUSHPLUS_TOKEN PushPlus 个人微信通知（第三方服务，可选通道，非企业微信机器人）
+push:
+  levels: [exact, class]       # 只推专业对口岗位；想把“工学门类”也推送，改成 [exact, class, upper]
+  page_url: ""                 # GitHub Pages 汇总页地址，推送里会带链接
+  deadline_reminders: true     # 截止前3天、1天、当天提醒
+  max_jobs_per_push: 20
+  health_alerts: false         # true 时来源连续失败也推送；--baseline 下不发送任何消息
+
+# ===== 工作地点判定模式（V2.4 P0-2，用户已确认采用属地判定）=====
+# org_territory：招录机关名称以"广州市"开头（含各区/街道/镇）→ L1，视为广州岗位；
+#                省直/中央驻穗/全省统筹/派驻岗位仍只算 L2/L3，不进主列表。
+# strict：切回 V2.3 严格模式，只有岗位表明确"工作地点"字段才可 L1（主列表可能为 0）。
+location_mode: org_territory
+use_exam_area: true   # 用职位表“考区”和 unit_area.yaml 判定省直/中央驻粤岗位工作地
+
+# ===== 页面个人档案标签（V2.4 overlay）=====
+
+# ===== 专业目录版本（执行单 P0-2）=====
+# 两套代码体系严禁混用：粤考 B082602/B0826；教育部 082502/0825；教育部 0826 是生物医学工程类。
+catalog_default: GD_CIVIL_2025
+
+exclude_title: ''              # 额外排除的标题关键词，用 | 分隔
+max_links_per_source: 30
+max_attachment_mb: 40
+force_https: true

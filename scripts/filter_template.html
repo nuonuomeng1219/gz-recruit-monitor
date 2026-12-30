@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>广州招考查询</title>
+<meta name="claude:search" content="填写学历、专业等条件，筛选广州公务员和事业单位历年岗位。">
+<style>:root{color-scheme:light dark;--bg:#f4f6f9;--c:#fff;--t:#1b2430;--m:#6a7686;--a:#2a9d6a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f141a;--c:#171f29;--t:#e7ecf2;--m:#93a0ae}}:root[data-theme=dark]{--bg:#0f141a;--c:#171f29;--t:#e7ecf2;--m:#93a0ae}
+body{margin:0 auto;max-width:720px;padding:12px;font:15px/1.6 system-ui;background:var(--bg);color:var(--t)}.c{background:var(--c);border-radius:12px;padding:12px;margin:10px 0}
+#f{display:grid;grid-template-columns:1fr 1fr;gap:8px}label{font-size:12px;color:var(--m)}input,select{width:100%;box-sizing:border-box;font-size:16px;padding:6px}a{color:var(--a)}small{color:var(--m);display:block}i{display:block;height:6px;background:var(--a);border-radius:3px}</style></head><body>
+<h2>广州招考查询</h2><small>信息只保存在本机浏览器。含往期公告，多数已截止；结果仅供参考，以公告为准。</small>
+<div class="c" id="f"></div><datalist id="ml"></datalist><b id="n"></b><div id="s"></div><div id="o"></div><div class="c" id="a"></div>
+<script>
+const D=__DATA__,F=[["edu","学历",["","大专","本科","硕士","博士"]],["mn","专业名称"],["mc","专业代码(自动带出)"],["sex","性别",["","女","男"]],["pol","政治面貌",["","群众","共青团员","中共党员"]],["birth","出生日期",null,"date"],["yrs","工作年限(年)",null,"number"],["base","2年基层经历",["","无","有"]],["fresh","是否应届",["","否","是"]],["tier","范围",["全部","只看专业对口"]]];
+const $=i=>document.getElementById(i);let S={};try{S=JSON.parse(localStorage.gzf||"{}")}catch(e){}
+$("f").innerHTML=F.map(([k,l,o,t])=>`<label>${l}${o?`<select id="${k}">${o.map(x=>`<option>${x}</option>`).join("")}</select>`:`<input id="${k}" type="${t||"text"}"${k=="mn"?' list="ml"':""}>`}</label>`).join("");
+const map={};D.r.forEach(r=>[r[7],r[8],r[9]].forEach(s=>s.split(/[,，、;；]/).forEach(p=>{const m=p.match(/^(.+?)[（(]([ABC]\d{6})[）)]$/);if(m)map[m[1]+"|"+m[2]]=1})));
+$("ml").innerHTML=Object.keys(map).map(k=>{const[a,b]=k.split("|");return`<option value="${a}">${b}</option>`}).join("");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const P={大专:"C",本科:"B",硕士:"A",博士:"A"},K={大专:1,本科:2,硕士:3,博士:4};
+function judge(r){const u=K[S.edu],e=r[5];
+ const req=[["大专",1],["本科",2],["研究生|硕士",3],["博士",4]].filter(([p])=>RegExp(p).test(e)).map(x=>x[1]);
+ if(req.length&&!(/以上/.test(e)?u>=Math.min(...req):req.includes(u)))return;
+ if(/博士/.test(r[6])&&u<4||/硕士/.test(r[6])&&!/学士/.test(r[6])&&u<3)return;
+ const pol=r[10].replace(/[^，。；]{0,6}(党员|团员)[^，。；]{0,6}优先/g,"");
+ if(/党员|团员/.test(pol)&&!/群众|不限/.test(pol)&&S.pol!="中共党员"&&!(S.pol=="共青团员"&&/团员/.test(pol)))return;
+ if(S.sex=="女"&&/限男|男性/.test(r[10])||S.sex=="男"&&/限女|女性/.test(r[10]))return;
+ if(S.fresh!="是"&&(r[11]=="是"||/(?<!不限|非)应届|20\d\d届/.test(r[11]+r[10])))return;
+ if(/基层/.test(r[12])&&S.base!="有"||r[12]=="是"&&S.base!="有")return;
+ const y=r[12].match(/([1-9一二两三四五])年(及)?以上/);if(y&&+(S.yrs||0)<("一二两三四五".includes(y[1])?{一:1,二:2,两:2,三:3,四:4,五:5}[y[1]]:+y[1]))return;
+ if(S.birth){const a=Math.floor((Date.now()-new Date(S.birth))/31557600000),m=r[13].match(/(\d\d)[-—–~至](\d\d)周岁/),z=r[13].match(/(\d\d)周岁(及)?以下/);if(m?a<+m[1]||a>+m[2]:a>(z?+z[1]:38))return}
+ const t=r[{大专:9,本科:7,硕士:8,博士:8}[S.edu]];if(!t)return;
+ const code=(S.mc||"").trim().toUpperCase(),name=(S.mn||"").trim();
+ if(code&&t.includes(code)||name&&t.split(/[,，、;；]/).some(p=>p.replace(/[（(].*/,"")==name))return 3;
+ if(code&&RegExp("[（(]"+code.slice(0,5)+"[）)]").test(t))return 2;
+ if(code&&RegExp("[（(]"+code.slice(0,3)+"[）)]").test(t))return 1;
+ if(/^不限|专业不限/.test(t))return 0}
+const open=r=>D.u[r[14]][3]=="报名中"?1:0;
+$("a").innerHTML=`<b>最新公告</b><small>数据更新于 ${D.at}（北京时间）</small>`+[...D.u].sort((a,b)=>b[2]-a[2]).slice(0,12).map(u=>`<small>${u[3]}｜<a href="${esc(u[0])}">${esc(u[1])}</a></small>`).join("");
+function run(){F.forEach(([k])=>S[k]=$(k).value);try{localStorage.gzf=JSON.stringify(S)}catch(e){}
+ if(!S.edu||!(S.mn||S.mc)){$("s").innerHTML="";$("n").textContent="请先填学历和专业";$("o").innerHTML="";return}
+ const L=D.r.map(r=>[judge(r),r]).filter(([v])=>v!==undefined&&(S.tier=="全部"||v>0)).sort((a,b)=>open(b[1])-open(a[1])||b[0]-a[0]||b[1][0]-a[1][0]);
+ const cnt=f=>L.reduce((m,x)=>{const k=f(x[1]);m[k]=(m[k]||0)+1;return m},{}),bar=(h,m,byKey)=>{const a=Object.entries(m).sort((x,y)=>byKey?x[0].localeCompare(y[0]):y[1]-x[1]).slice(0,8),x=Math.max(1,...a.map(v=>v[1]));return`<div class="c"><b>${h}</b>${a.map(([k,v])=>`<small>${esc(k)}　${v}<i style="width:${v/x*100}%"></i></small>`).join("")}</div>`};
+ $("s").innerHTML=`<div class="c">报名中 <b>${L.filter(x=>open(x[1])).length}</b>｜专业对口 <b>${L.filter(x=>x[0]==3).length}</b>｜大类/门类 <b>${L.filter(x=>x[0]==1||x[0]==2).length}</b>｜专业不限 <b>${L.filter(x=>x[0]==0).length}</b></div>`+bar("逐年趋势",cnt(r=>r[0]+"年"),1)+bar("招录较多的单位",cnt(r=>r[1]));
+ $("n").textContent=`符合 ${L.length} 个`+(L.length>100?"（显示前 100）":"");
+ $("o").innerHTML=L.slice(0,100).map(([v,r])=>`<div class="c"><b>${esc(r[1])}</b><br>${esc(r[2]||r[3])}<small>${D.u[r[14]][3]}｜${r[0]}年｜${["专业不限","门类符合","大类符合","专业对口"][v]}｜${esc(r[4]||"?")}人｜代码${esc(r[3])}${/监狱|戒毒/.test(r[1]+r[2])?"｜警察岗年龄限制更严，请核对":""}</small><a href="${esc(D.u[r[14]][0])}">公告原文</a></div>`).join("")}
+F.forEach(([k])=>{if(S[k])$(k).value=S[k]});
+$("f").oninput=e=>{if(e.target.id=="mn"){const k=Object.keys(map).find(k=>k.startsWith(e.target.value+"|"+(P[$("edu").value]||"B")));if(k)$("mc").value=k.split("|")[1]}run()};run();
+</script></body></html>
