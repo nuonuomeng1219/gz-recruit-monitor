@@ -2,7 +2,7 @@
 <meta name="claude:search" content="填写学历、专业等条件，筛选广州公务员和事业单位历年岗位。">
 <style>__CSS__
 #f{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}label{font-size:12px;color:var(--mut)}input,select{width:100%;font-size:16px;padding:6px}</style></head><body>
-<header><div class=wrap><h1>广州招考监测</h1></div><nav><div class=wrap><a href="#now">现在能报</a><a href="#lib">岗位库</a><a href="#chart">图表分析</a><a href="#rhythm">报名节奏</a><a href="#ann">公告</a></div></nav></header><main class=wrap><div class=card><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><small class=mut>页面不绑定任何个人资料；全年份收录广州岗位。条件只保存在你的浏览器里；留空按非应届/无基层/0年，不填出生日期不做年龄筛选</small><button type=button id=rst style="flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer">清空条件</button></div><div id=f></div></div><datalist id=ml></datalist><div id=o></div></main>
+<header><div class=wrap><h1>广州招考监测</h1></div><nav><div class=wrap><a href="#now">现在能报</a><a href="#lib">岗位库</a><a href="#chart">图表分析</a><a href="#rhythm">报名节奏</a><a href="#ann">公告</a></div></nav></header><main class=wrap><div class=card><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><small class=mut>页面不绑定任何个人资料；全年份收录广州岗位。条件只保存在你的浏览器里；留空按非应届/无基层/0年，不填出生日期不做年龄筛选</small><button type=button id=rst style="flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer">清空条件</button></div><label>档案<select id=who><option value="">我</option><option value="2">爱人</option><option value="3">其他</option></select></label><div id=f></div></div><datalist id=ml></datalist><div id=o></div></main>
 <script>
 const D=__DATA__,F=[["edu","学历",["","大专","本科","硕士","博士"]],["mn","专业名称"],["mc","专业代码(自动带出)"],["sex","性别",["","女","男"]],["pol","政治面貌",["","群众","共青团员","中共党员"]],["birth","出生日期",null,"date"],["yrs","工作年限(年)",null,"number"],["base","2年基层经历",["","无","有"]],["fresh","是否应届",["","否","是"]]];
 const $=i=>document.getElementById(i);let S={};try{S=JSON.parse(localStorage.gzf||"{}")}catch(e){}
@@ -33,7 +33,7 @@ const cnt=(a,f)=>a.reduce((m,x)=>{const k=f(x);m[k]=(m[k]||0)+1;return m},{}),to
 const bars=(a,c="var(--b)")=>{const x=Math.max(1,...a.map(v=>v[1]));return`<div class=bars>${a.map(([k,v])=>`<div class=br><span class=bl>${esc(k)}</span><span class=bt><i style="width:${v/x*100}%;background:${c}"></i></span><b class=bv>${v}</b></div>`).join("")}</div>`};
 const card=(h,b,id="")=>`<section class=card id="${id}"><h2>${h}</h2>${b}</section>`,tag=(t,c)=>`<span class=tag style="background:${c}">${t}</span>`;
 const region=u=>"越秀 海珠 荔湾 天河 白云 黄埔 花都 番禺 南沙 从化 增城".split(" ").find(d=>u.includes(d))||(u.startsWith("广州")?"市直":"省直/其他");
-function run(){F.forEach(([k])=>S[k]=$(k).value);try{localStorage.gzf=JSON.stringify(S)}catch(e){}
+function run(){F.forEach(([k])=>S[k]=$(k).value);try{localStorage["gzf"+$("who").value]=JSON.stringify(S)}catch(e){}
  if(!S.edu||!(S.mn||S.mc)){$("o").innerHTML='<div class="banner wait">填写学历和专业后，下面生成你的分析页面。</div>';return}
  const RR=D.r,all=RR.map(r=>[judge(r),r]),ok=all.filter(([v])=>typeof v=="number"),live=ok.filter(x=>open(x[1])),hard=all.filter(([v])=>typeof v=="number"||v=="专业不符");
  const lib={};ok.forEach(([v,r])=>{const k=r[1]+"|"+r[2].replace(/[0-9]/g,""),e=lib[k]||(lib[k]={u:r[1],j:r[2]||r[3],v:0,y:{}});e.v=Math.max(e.v,v);e.y[r[0]]=[parseInt(r[4])||1,U(r)[0]]});
@@ -50,8 +50,21 @@ function run(){F.forEach(([k])=>S[k]=$(k).value);try{localStorage.gzf=JSON.strin
  h+=card("公告",`<small class=mut>数据更新于 ${D.at}（北京时间）</small><ul class=ann>${[...D.u].sort((a,b)=>b[2]-a[2]).slice(0,25).map(u=>`<li>${tag(u[3],u[3]=="报名中"?"var(--g)":"var(--gr)")}<a href="${esc(u[0])}">${esc(u[1])}</a></li>`).join("")}</ul>`,"ann");
  h+=card("来源状态",`<div class=dots>${D.h.map(([n,s])=>`<span class=dot><i style="background:${["var(--r)","var(--o)","var(--g)"][s]}"></i>${esc(n)}</span>`).join("")}</div>`,"src");
  h+=card("口径",`<p class=mut>全年份收录（2022年起），只收录工作地点指向广州的岗位（职位表工作地点/考区/机关属地确认，或官方交叉证据、单位层级广州线索作为收录基数）；明确外地与无地点证据不收录，地点证据等级仅作收录基数、不在前端筛选。前端范围固定为全部（专业不限、门类、大类、对口全部展示）。星级：精确对口3、大类2、其他1；招2人及以上+1；多年出现+1。监狱、戒毒警察岗年龄限制更严。页面不绑定任何个人资料，程序判断仅供参考，以官方公告为准。</p>`,"note");
- $("o").innerHTML=h}
+ $("o").innerHTML=plan(ok)+h}
+const day=new Date(Date.now()+288e5).toISOString().slice(0,10);
+D.u.forEach(u=>{if(u[5])u[3]=day>u[5]?"已截止":u[4]&&day<u[4]?"未开始":"报名中"});
+const key=r=>[r[0],r[3],r[1],r[2]].join("|");
+const item=(r,on)=>{const u=U(r),left=u[5]&&u[5]>=day?`｜距截止 ${Math.round((new Date(u[5])-new Date(day))/864e5)} 天`:"";return`<div class=job><div><b>${esc(r[1])}</b>｜${esc(r[2]||r[3])}${r[15]&&r[15]!="L1"?tag("地点待核实","var(--o)"):""}<br><span class=mut>${r[0]}年｜招${esc(r[4]||"?")}人｜代码${esc(r[3])}<br>${u[3]}｜报名 ${u[4]||"?"} 至 ${u[5]||"?"}｜笔试 ${u[6]||"?"}${left}</span><br><a href="${esc(u[0])}">公告原文</a> <button data-k="${esc(key(r))}">${on?"移出计划":"加入计划"}</button></div></div>`};
+function plan(ok){const P=S.plan||[],mine=D.r.filter(r=>P.includes(key(r))),y=Math.max(...ok.map(x=>x[1][0])),rec=ok.filter(x=>x[1][0]==y||open(x[1])).sort((a,b)=>open(b[1])-open(a[1])||b[0]-a[0]||(parseInt(b[1][4])||0)-(parseInt(a[1][4])||0));
+ return card("我的报考计划",(mine.map(r=>item(r,1)).join("")||"<p class=mut>在下面点“加入计划”挑选岗位。</p>")+"<button id=ics>导出日历提醒</button>","plan")+card("选岗清单（最近一批和报名中）",rec.slice(0,30).map(x=>item(x[1],P.includes(key(x[1])))).join("")||"<p class=mut>暂无符合岗位。</p>")}
+function ics(){const ev=[],add=(d,t)=>d&&d>=day&&ev.push(`BEGIN:VEVENT\r\nUID:${ev.length}-${d}@gz\r\nDTSTAMP:${day.replace(/-/g,"")}T000000Z\r\nDTSTART;VALUE=DATE:${d.replace(/-/g,"")}\r\nSUMMARY:${t}\r\nBEGIN:VALARM\r\nTRIGGER:-P1D\r\nACTION:DISPLAY\r\nDESCRIPTION:${t}\r\nEND:VALARM\r\nEND:VEVENT`);
+ D.r.filter(r=>(S.plan||[]).includes(key(r))).forEach(r=>{const u=U(r),n=r[1]+" "+(r[2]||r[3]);add(u[4],"开始报名 "+n);add(u[5],"报名截止 "+n);add(u[6],"笔试 "+n)});
+ const last=D.u.filter(u=>u[4]&&/考试录用公务员公告$/.test(u[1])).map(u=>u[4]).sort().pop();if(last)add(+last.slice(0,4)+1+last.slice(4,7)+"-01","留意下一批省考公告（推算）");
+ if(!ev.length)return alert("暂无未来日期可导出");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([["BEGIN:VCALENDAR","VERSION:2.0","PRODID:gz",...ev,"END:VCALENDAR"].join("\r\n")],{type:"text/calendar"}));a.download="报考提醒.ics";a.click()}
+$("o").onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(e.target.id=="ics")return ics();if(!k)return;const P=S.plan||[];S.plan=P.includes(k)?P.filter(x=>x!=k):[...P,k];run()};
+const load=()=>{try{S=JSON.parse(localStorage["gzf"+$("who").value]||"{}")}catch(e){S={}}F.forEach(([k])=>$(k).value=S[k]||"")};
+$("who").onchange=()=>{load();run()};
 F.forEach(([k])=>{if(S[k])$(k).value=S[k]});
 $("f").oninput=e=>{if(e.target.id=="mn"){const k=Object.keys(map).find(k=>k.startsWith(e.target.value+"|"+(P[$("edu").value]||"B")));if(k)$("mc").value=k.split("|")[1]}run()};
-$("rst").onclick=()=>{try{localStorage.removeItem("gzf")}catch(e){}location.reload()};run();
+$("rst").onclick=()=>{try{localStorage.removeItem("gzf"+$("who").value)}catch(e){}location.reload()};run();
 </script></body></html>
