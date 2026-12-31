@@ -17,15 +17,14 @@ jobs:
         with:
           path: |
             state/state.json
+            state/pushed.json
             cache
           key: monitor-${{ github.run_id }}
           restore-keys: monitor-
-      - run: python main.py
-        env:
-          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
-          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
-          BIRTH_DATE: ${{ secrets.BIRTH_DATE }}
+      - run: python main.py   # 只抓取，不需要任何个人信息
       - run: python scripts/build_filter_page.py
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
       - uses: actions/upload-pages-artifact@v3
         with: {path: site}
       - id: d
