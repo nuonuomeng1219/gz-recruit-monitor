@@ -7,7 +7,7 @@ state=json.load(open("state/state.json",encoding="utf-8"));S="data/positions_see
 old=json.load(open(S,encoding="utf-8")) if os.path.exists(S) else {"r":{},"a":{}}
 rows,ann=old["r"],old["a"]
 for it in state["items"].values():
-    if it.get("skip") or (it.get("year") or 0)<2026: continue
+    if it.get("skip") or (it.get("year") or 0)<2024: continue
     ann[it["url"]]={"t":it["title"],"y":it["year"],"d":it.get("dates"),"e":it.get("deadline")}
     for a in it.get("attach_records",[]):
         for f in glob.glob("cache/"+hashlib.md5(a["url"].encode()).hexdigest()+"*"):
@@ -36,9 +36,10 @@ os.makedirs("data",exist_ok=True);os.makedirs("site",exist_ok=True)
 json.dump({"r":rows,"a":ann},open(S,"w",encoding="utf-8"),ensure_ascii=False,separators=(",",":"))
 from signup_status import signup_status
 import datetime as dt
-keys=list(ann);u=[[k,ann[k]["t"],ann[k]["y"],signup_status(ann[k]["d"],ann[k]["e"])[0]] for k in keys]
+keys=list(ann);u=[[k,ann[k]["t"],ann[k]["y"],signup_status(ann[k]["d"],ann[k]["e"])[0],((ann[k]["d"] or {}).get("报名开始") or {}).get("date","")] for k in keys]
+hl=[[k,0 if v.get("fails",0)>=3 else 2 if v.get("list_count") else 1] for k,v in state.get("health",{}).items()]
 at=(dt.datetime.utcnow()+dt.timedelta(hours=8)).strftime("%Y-%m-%d %H:%M")
-data=json.dumps({"at":at,"u":u,"r":[r[:14]+[keys.index(r[14])] for r in rows.values()]},ensure_ascii=False,separators=(",",":")).replace("</","<\\/")
+data=json.dumps({"at":at,"h":hl,"u":u,"r":[r[:14]+[keys.index(r[14])] for r in rows.values()]},ensure_ascii=False,separators=(",",":")).replace("</","<\\/")
 tpl=open("scripts/filter_template.html",encoding="utf-8").read()
-open("site/index.html","w",encoding="utf-8").write(tpl.replace("__DATA__",data))
+open("site/index.html","w",encoding="utf-8").write(tpl.replace("__CSS__",re.search(r'css = """(.*?)"""',open("dashboard.py",encoding="utf-8").read(),re.S).group(1)).replace("__DATA__",data))
 print("岗位",len(rows),"大小",os.path.getsize("site/index.html"))
