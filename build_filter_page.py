@@ -32,8 +32,11 @@ for it in state["items"].values():
                     unit=g("^(招考单位|招聘单位|招聘单位名称|单位名称|单位|招录机关|工作单位)$");job=g("^(招考职位|招聘岗位|岗位名称)$")
                     code=g("^(职位代码|岗位代码)$")
                     if not unit or not g("专业"): continue
-                    ev=R.work_location_evidence(d,unit=unit,job=job)["level"]
+                    info=R.work_location_evidence(d,unit=unit,job=job)
+                    ev=info["level"]
                     if ev not in ("L1","L2","L3"): continue
+                    # 只收工作地点指向广州的岗位：明确外地机关/外地线索一律排除
+                    if R.OTHER_CITY_ORG.search(unit) or info["status"]=="明确外地": continue
                     bk=g("本科.*专业|专业.*本科");ys=g("研究生.*专业|专业.*研究生");dz=g("大专.*专业|专业.*大专")
                     gen="" if (bk or ys or dz) else g("专业")
                     rows["|".join(map(str,(y,code,unit,job)))]=[y,unit,job,code,g("人数"),g("^学历(要求)?$|学历学位|学历专业"),g("学位"),bk or gen,ys or gen,dz or gen,
